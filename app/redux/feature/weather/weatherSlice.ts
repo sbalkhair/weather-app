@@ -42,42 +42,38 @@ export const fetchWeather = createAsyncThunk<WeatherApi>("weatherApi/fetchWeathe
     `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,is_day,rain&timezone=Africa%2FCairo&forecast_days=1`
   );
   const data = await res.json();
-  return data as WeatherApi;
+  return data;
 });
+
 type InitialSateType = {
-  result: null | string;
   weather: null | WeatherApi;
   isLoading: boolean;
 };
+
 const initialState: InitialSateType = {
-  result: null as string | null, // Initialize result as null
   weather: null,
   isLoading: false
 };
 export const weatherSlice = createSlice({
   name: "weatherApi",
   initialState,
-  reducers: {
-    changeResult: (state, action) => {
-      state.result = action.payload; // Update the result with the payload from the action
-    }
-  },
+  reducers: {},
   extraReducers: (builder) => {
+    // fulfilled case
     builder.addCase(fetchWeather.fulfilled, (state, action) => {
       console.log(state, action);
       state.isLoading = false;
       state.weather = action.payload;
     });
+    // Reject case
     builder.addCase(fetchWeather.rejected, (state, action) => {
       state.isLoading = false;
     });
+    // pending case
     builder.addCase(fetchWeather.pending, (state) => {
       state.isLoading = true;
-      state.result = "Loading location...";
     });
   }
 });
-
-export const { changeResult } = weatherSlice.actions;
 
 export default weatherSlice.reducer;
